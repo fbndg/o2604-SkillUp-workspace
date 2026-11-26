@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { login } from "../api/api";
+import { IconError, IconInformacion, IconExito, IconAdvertencia, SuSpinner } from "../components/SuIcons";
 
 function Login() {
 
@@ -14,6 +15,7 @@ function Login() {
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [message, setMessage] = useState("");
+  const [messageKind, setMessageKind] = useState("informacion"); // MKTG Guia Estados: exito | error | advertencia | informacion
   const [loading, setLoading] = useState(false);
 
   // [Frontend] 2. Flujo de Autenticación | Evento: login
@@ -21,18 +23,22 @@ function Login() {
     setEmailError("");
     setPasswordError("");
     setMessage("");
+    setMessageKind("informacion");
 
+    // QA CP-LOGIN-09 - Normalizar correo a minúsculas para que F@GMAIL.COM entre igual que f@gmail.com
+    const normalizedEmail = email.trim().toLowerCase();
     if (!email) { setEmailError("Ingresá tu correo electrónico."); return; }
-    if (!email.includes("@") || !email.includes(".")) { setEmailError("Revisá el correo. Por ejemplo: nombre@ejemplo.com."); return; }
+    if (!normalizedEmail.includes("@") || !normalizedEmail.includes(".")) { setEmailError("Revisá el correo. Por ejemplo: nombre@ejemplo.com."); return; }
     if (!password) { setPasswordError("Ingresá tu contraseña."); return; }
 
     setLoading(true);
     try {
       // Intento real con backend - POST /api/auth/login
-      const data = await login(email.trim(), password);
-      const user = data.user || { email: email.trim() };
+      const data = await login(normalizedEmail, password);
+      const user = data.user || { email: normalizedEmail };
       const role = String(user.role || "ESTUDIANTE").toUpperCase();
       const isAdmin = role === "ADMIN";
+      setMessageKind("exito");
       setMessage(isAdmin ? "Sesión iniciada como administrador. Te llevamos al panel..." : "Sesión iniciada correctamente. Te llevamos al catálogo...");
       setTimeout(() => { setLoading(false); navigate(isAdmin ? "/admin-dashboard" : "/catalogo"); }, 800);
     } catch (err) {
@@ -41,15 +47,18 @@ function Login() {
       if (err.message === "NO_CONNECTION") {
         // Fallback demo solo si backend no está corriendo, para no romper el video del viernes
         // Si backend está corriendo, este bloque no se ejecuta
-        const isAdmin = email.trim().toLowerCase() === "admin@skillup.com";
-        localStorage.setItem("user", JSON.stringify({ id: isAdmin ? "admin1" : "u1", name: isAdmin ? "Admin SkillUp" : "Estudiante Demo", email: email.trim(), role: isAdmin ? "ADMIN" : "ESTUDIANTE", token: isAdmin ? "demo-admin" : "demo-estudiante" }));
+        const isAdmin = normalizedEmail === "admin@skillup.com";
+        localStorage.setItem("user", JSON.stringify({ id: isAdmin ? "admin1" : "u1", name: isAdmin ? "Admin SkillUp" : "Estudiante Demo", email: normalizedEmail, role: isAdmin ? "ADMIN" : "ESTUDIANTE", token: isAdmin ? "demo-admin" : "demo-estudiante" }));
+        setMessageKind("advertencia");
         setMessage("Backend sin conexión, entrando en modo demo. Te llevamos al catálogo...");
         setTimeout(() => navigate(isAdmin ? "/admin-dashboard" : "/catalogo"), 800);
         return;
       }
       if (err.status === 401 || err.status === 400) {
+        setMessageKind("error");
         setMessage("No pudimos iniciar sesión con esos datos. Revisá el correo y la contraseña.");
       } else {
+        setMessageKind("error");
         setMessage("No pudimos iniciar sesión en este momento. Volvé a intentar en unos minutos.");
       }
     }
@@ -86,6 +95,7 @@ function Login() {
             id="login-email"
             type="email"
             placeholder="tu@correo.com"
+            aria-invalid={emailError ? true : undefined}
             className={`input input-bordered w-full ${emailError ? "input-error" : ""}`}
             value={email}
             onChange={(e) => { setEmail(e.target.value); setEmailError(""); }}
@@ -94,7 +104,7 @@ function Login() {
               else if (!email.includes("@") || !email.includes(".")) setEmailError("Revisá el correo. Por ejemplo: nombre@ejemplo.com.");
             }}
           />
-          {emailError && <p className="text-error text-sm">{emailError}</p>}
+          {emailError && <p className="su-inline-error" role="alert"><IconError /> <span>{emailError}</span></p>}
 
           <label className="text-sm font-bold mt-2" htmlFor="login-password">Contraseña</label>
           <div className="relative">
@@ -102,6 +112,7 @@ function Login() {
               id="login-password"
               type={showPassword ? "text" : "password"}
               placeholder="Tu contraseña"
+              aria-invalid={passwordError ? true : undefined}
               className={`input input-bordered w-full pr-20 ${passwordError ? "input-error" : ""}`}
               value={password}
               onChange={(e) => { setPassword(e.target.value); setPasswordError(""); }}
@@ -115,7 +126,7 @@ function Login() {
               {showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
             </button>
           </div>
-          {passwordError && <p className="text-error text-sm">{passwordError}</p>}
+          {passwordError && <p className="su-inline-error" role="alert"><IconError /> <span>{passwordError}</span></p>}
 
           {/* MKTG Semana 2 - Mostrar solo si la recuperación está habilitada */}
           {/* TODO Backend: habilitar recuperación de contraseña */}
@@ -124,8 +135,12 @@ function Login() {
           </p>
 
           {message && (
-            <div className="alert alert-info">
-              <span>{message}</span>
+            <div className={`su-alert ${messageKind}`} role="alert">
+              {messageKind === "exito" ? <IconExito /> : messageKind === "error" ? <IconError /> : messageKind === "advertencia" ? <IconAdvertencia /> : <IconInformacion />}
+              <div className="su-alert-body">
+                <p className="su-alert-title">{messageKind === "exito" ? "Sesión iniciada" : messageKind === "error" ? "Revisá tus datos" : messageKind === "advertencia" ? "Sin conexión" : "Información"}</p>
+                <p>{message}</p>
+              </div>
             </div>
           )}
 
@@ -140,7 +155,7 @@ function Login() {
           >
             {loading ? (
               <>
-                <span className="loading loading-spinner loading-sm"></span>
+                <SuSpinner />
                 Ingresando...
               </>
             ) : (

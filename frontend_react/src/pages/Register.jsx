@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { sign_up } from "../api/api";
+import { IconExito, IconError, IconAdvertencia, IconInformacion } from "../components/SuIcons";
 
 function Register() {
 
@@ -33,9 +34,11 @@ function Register() {
   const handleRegister = async () => {
     setNameError(""); setEmailError(""); setPasswordError(""); setConfirmError(""); setTermsError(""); setMessage("");
 
+    // QA CP-LOGIN-09 - Normalizar correo a minúsculas
+    const normalizedEmail = email.trim().toLowerCase();
     if (!name) { setNameError("Escribí tu nombre."); return; }
     if (!email) { setEmailError("Ingresá tu correo electrónico."); return; }
-    if (!email.includes("@") || !email.includes(".")) { setEmailError("Revisá el correo. Por ejemplo: nombre@ejemplo.com."); return; }
+    if (!normalizedEmail.includes("@") || !normalizedEmail.includes(".")) { setEmailError("Revisá el correo. Por ejemplo: nombre@ejemplo.com."); return; }
     if (!password) { setPasswordError("Creá una contraseña."); return; }
     if (!confirmPassword) { setConfirmError("Repetí tu contraseña."); return; }
     if (password !== confirmPassword) { setConfirmError("Las contraseñas no coinciden. Revisalas e intentá de nuevo."); return; }
@@ -44,7 +47,7 @@ function Register() {
     setLoading(true);
     try {
       // Intento real - POST /api/auth/register - Evento sign_up
-      await sign_up(name.trim(), email.trim(), password);
+      await sign_up(name.trim(), normalizedEmail, password);
       setLoading(false);
       setSuccess(true);
       setMessage("Tu cuenta ya está lista. Elegí qué querés aprender a hacer.");
@@ -153,9 +156,13 @@ function Register() {
           {termsError && <p className="text-error text-sm">{termsError}</p>}
 
           {message && (
-            <div className={`alert ${success ? "alert-success" : "alert-info"}`}>
-              <span>{message}</span>
-            </div>
+            <div className="su-alert exito" role="alert">
+  <IconExito />
+  <div className="su-alert-body">
+    <p className="su-alert-title">Tu cuenta ya está lista.</p>
+    <p>Ya podés iniciar sesión.</p>
+  </div>
+</div>
           )}
 
           {success ? (

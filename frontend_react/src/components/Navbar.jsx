@@ -1,4 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
+import { logout } from "../api/api";
+import { IconExito, IconError, IconAdvertencia, IconInformacion } from "../components/SuIcons";
 
 function Navbar() {
     const navigate = useNavigate();
@@ -10,8 +12,9 @@ function Navbar() {
     const isAdmin = user?.role === "ADMIN";
     const isLogged = !!user;
 
+    // QA CP-LOGIN-22 - Cerrar sesión tiene que borrar token + user, no solo user
     const handleLogout = () => {
-      localStorage.removeItem("user");
+      logout();
       navigate("/");
       window.location.reload();
     };

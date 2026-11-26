@@ -1,16 +1,51 @@
-# React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+SkillUp Campus - Frontend
+Frontend en React + Vite + Tailwind + DaisyUI.
+Rol: Fabián — Frontend (@fbndgcba)
 
-Currently, two official plugins are available:
+Cómo correrlo.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+cd frontend
+npm install
+npm run dev
+Abre en http://localhost:5173
 
-## React Compiler
+Backend esperado en http://localhost:3001/api
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Variables de entorno
+Crear un archivo .env en frontend/ con:
 
-## Expanding the ESLint configuration
+VITE_API_URL=http://localhost:3001/api
+Si no existe .env, usa por defecto http://localhost:3001/api (definido en src/api/api.js).
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Flujo que implementa
+Registro: POST /api/auth/register — llama a sign_up() en api.js, guarda token en localStorage.
+Login: POST /api/auth/login — llama a login() en api.js, guarda token + user en localStorage.
+Catálogo: GET /api/courses — acepta array directo o { data: [...] }.
+Detalle: GET /api/courses + filtro por id.
+Inscripción: POST /api/enrollments con { course_id, courseId } + Authorization: Bearer <token>.
+Mis cursos: GET /api/enrollments/me — pendiente de backend. Hoy Dashboard muestra Empty State cuando enrolledCount === 0.
+
+Archivos principales.
+
+src/api/api.js — conexión central a la API. login, sign_up, getCourses, enroll, logout, trackEvent.
+src/pages/Home.jsx — Inicio, Hero, Cursos destacados (primeros 3).
+src/pages/Catalogo.jsx — Catálogo con filtros, grupos y fallback local.
+src/pages/CursoDetalle.jsx — Detalle + botón Inscribirme.
+src/pages/DashboardUsuario.jsx — Mi campus + Empty State.
+src/pages/Login.jsx — Login con validación junto al campo.
+src/pages/Register.jsx — Registro con validación junto al campo.
+src/pages/Navbar.jsx — Navbar con sesión y logout.
+
+Fallbacks (para que no se rompa si el backend no responde).
+
+Si GET /api/courses falla, Catálogo muestra cursos MKTG locales (CURSOS_MKTG en Catalogo.jsx).
+Si POST /api/enrollments da 404 / 500, Detalle muestra mensaje sin romper la pantalla.
+Si no hay conexión (NO_CONNECTION), Login entra en modo demo.
+Email siempre normalizado a minúsculas (CP-LOGIN-09).
+
+Notas para QA.
+
+Para probar Semana 4: probar Registro + Login con datos reales contra la rama feat/semana-5-enrollments (PR #2).
+Casos de backend reportados por Claudia (7:46 PM): CP-API-006, CP-API-015, CP-API-026, CP-API-027 — en manos de backend.
+No usar el repo personal de Rodolfo. Solo repo oficial Talently-Lab/o2604-SkillUp-workspace.

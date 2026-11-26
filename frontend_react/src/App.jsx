@@ -14,6 +14,8 @@ import DashboardUsuario from "./pages/DashboardUsuario";
 import DashboardAdmin from "./pages/DashboardAdmin";
 import CursoDetalle from "./pages/CursoDetalle";
 
+import "./estilos/estados.css";
+
 function App() {
   return (
     <BrowserRouter>

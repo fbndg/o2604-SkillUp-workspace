@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import CourseCard from "../components/CourseCard";
+import { IconExito, IconError, IconAdvertencia, IconInformacion } from "../components/SuIcons";
 
 function Home() {
     const [courses, setCourses] = useState([]);

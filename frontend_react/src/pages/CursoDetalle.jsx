@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
+import { IconExito, IconError, IconAdvertencia, IconInformacion } from "../components/SuIcons";
+
 // Fallback local: no depende de api.js
 function trackEvent(event, props = {}) {
   const payload = { event, ...props, at: new Date().toISOString() };
