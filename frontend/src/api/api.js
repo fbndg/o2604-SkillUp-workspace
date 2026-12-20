@@ -47,16 +47,13 @@ export async function deleteCourse(id) {
 
 export function trackEvent(event, props = {}) {
   const payload = { event, ...props, at: new Date().toISOString() };
-  // 1. Para ver en DevTools > Consola
   console.log("[SkillUp Event]", payload);
-  // 2. Guardado local para el reporte del PM - Semanas 1 y 2
   try {
     const prev = JSON.parse(localStorage.getItem("skillup_events") || "[]");
     prev.push(payload);
     localStorage.setItem("skillup_events", JSON.stringify(prev.slice(-200)));
   } catch {}
-  // 3. Si backend tiene /api/events, lo manda. Si da 404, no rompe nada.
-  fetch(`${API_URL}/events`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).catch(() => {});
+  // Sin POST a /api/events: el backend no tiene ese endpoint y generaba 404 (QA CP-ADM-14)
   return payload;
 }
 export const track = trackEvent;

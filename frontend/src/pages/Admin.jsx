@@ -73,14 +73,17 @@ function Admin() {
       durationHours: durNum || undefined,
       price: form.price,
       status: form.status,
+      isActive: form.status === "ACTIVO",
+      active: form.status === "ACTIVO",
     };
     setSaving(true);
     try {
       if (editing) {
-        await updateCourse(editing.id, payload);
-        setCourses(courses.map((c) => String(c.id) === String(editing.id) ? { ...c, ...payload } : c));
-        showMsg(`Guardaste los cambios de «${payload.title}».`, "success");
-      } else {
+  await updateCourse(editing.id, payload);
+  const data = await getCourses();
+  setCourses(Array.isArray(data) ? data : data.data || []);
+  showMsg(`Guardaste los cambios de «${payload.title}».`, "success");
+} else {
         const created = await createCourse(payload);
         const newCourse = created?.course || created?.data || { ...payload, id: `tmp-${Date.now()}` };
         setCourses([...courses, newCourse]);
