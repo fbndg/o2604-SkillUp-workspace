@@ -12,11 +12,21 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001/api";
 // Semana 6 - Admin: GET /api/admin/users
 export async function getAdminUsers() {
   const token = localStorage.getItem("token");
-  return request("/admin/users", {
+  return request("/admin/courses", {
     method: "GET",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
 }
+
+export async function getAdminCourses() {
+  const token = localStorage.getItem("token");
+  return request("/admin/courses", {
+    method: "GET",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+}
+
+
 
 // Semana 6 - Admin: POST /api/courses (crear) - PUT /api/courses/:id (editar) - DELETE /api/courses/:id
 export async function createCourse(course) {
