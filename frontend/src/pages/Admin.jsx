@@ -63,6 +63,11 @@ function Admin() {
     if (!form.description.trim()) { showMsg("Completá «Descripción» para continuar.", "error"); return; }
     if (!form.instructor.trim()) { showMsg("Completá «Instructor» para continuar.", "error"); return; }
     if (!String(form.duration).trim()) { showMsg("Completá «Duración» para continuar.", "error"); return; }
+	const tituloNorm = form.title.trim().toLowerCase();
+if (courses.some((c) => String(c.id) !== String(editing?.id) && (c.title || c.name || "").trim().toLowerCase() === tituloNorm)) {
+  showMsg("Ya existe un curso con ese título. Revisá el nombre para continuar.", "error");
+  return;
+}
     const durNum = Number(String(form.duration).replace(/[^0-9.]/g, ""));
     const payload = {
       title: form.title.trim(),
